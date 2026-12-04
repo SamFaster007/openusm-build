@@ -9,9 +9,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unpack Source
-        run: unzip -q src.zip -d work
+        run: python3 -m zipfile -e src.zip work
       - name: Install MinGW
-        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++-mingw-w64-i686 libz-mingw-w64-dev git unzip
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++-mingw-w64-i686 libz-mingw-w64-dev git
       - name: Clone Assimp
         run: rm -rf work/assimp && git clone --depth 1 --branch v5.4.3 https://github.com/assimp/assimp.git work/assimp
       - name: Build USM.dll
