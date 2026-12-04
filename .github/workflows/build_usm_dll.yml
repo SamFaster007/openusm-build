@@ -1,0 +1,24 @@
+name: Build OpenUSM DLL
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack Source
+        run: unzip -q src.zip -d work
+      - name: Install MinGW
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++-mingw-w64-i686 libz-mingw-w64-dev git unzip
+      - name: Clone Assimp
+        run: rm -rf work/assimp && git clone --depth 1 --branch v5.4.3 https://github.com/assimp/assimp.git work/assimp
+      - name: Build USM.dll
+        run: cmake -S work -B work/build -G Ninja -DCMAKE_TOOLCHAIN_FILE=work/cmake/i686-pc-mingw32.cmake -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTS=OFF -DUSM_AUTO_DEPLOY=OFF && cmake --build work/build --target USM -j 4
+      - name: Package
+        run: mkdir -p out && cp work/build/USM.dll out/ && cp -r work/shaders out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenUSM_DLL
+          path: out/
